@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0, maximum-scale=1.0"
+/>
+
+<title>GOWERA AEGIS-X Navigator</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link
+rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script
+src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+</head>
+
+<body>
+
+<!-- ===================================================== -->
+<!-- PARTICLE BACKGROUND -->
+<!-- ===================================================== -->
+
+<canvas id="spaceCanvas"></canvas>
+
+<div id="backgroundGlow"></div>
+
+<!-- ===================================================== -->
+<!-- BOOT LOADER -->
+<!-- ===================================================== -->
+
+<section id="bootScreen">
+
+<div class="boot-container">
+
+<div class="hud-loader">
+
+<div class="ring ring1"></div>
+<div class="ring ring2"></div>
+<div class="ring ring3"></div>
+
+<div class="loader-center">
+<span id="bootPercent">0%</span>
+</div>
+
+</div>
+
+<div class="scan-line"></div>
+
+<h1 class="boot-title">
+AEGIS-X NEURAL SYSTEM
+</h1>
+
+<div class="boot-message" id="bootMessage">
+Initializing Neural Core...
+</div>
+
+<div class="boot-progress">
+<div id="bootProgressBar"></div>
+</div>
+
+</div>
+
+</section>
+
+<!-- ===================================================== -->
+<!-- LOGIN -->
+<!-- ===================================================== -->
+
+<section id="loginScreen">
+
+<div class="glass-login">
+
+<h2>GOWERA AEGIS-X</h2>
+
+<p>Secure Driver Authentication</p>
+
+<div class="input-group">
+
+<input
+type="text"
+id="username"
+placeholder="Driver ID"
+/>
+
+</div>
+
+<div class="input-group">
+
+<input
+type="password"
+id="password"
+placeholder="Access Key"
+/>
+
+</div>
+
+<label class="remember">
+
+<input
+type="checkbox"
+id="rememberMe"
+/>
+
+<span>Remember Me</span>
+
+</label>
+
+<button id="loginBtn" class="neon-btn">
+ENTER COCKPIT
+</button>
+
+</div>
+
+</section>
+
+<!-- ===================================================== -->
+<!-- ALERT OVERLAY -->
+<!-- ===================================================== -->
+
+<div id="dangerOverlay">
+
+<div class="danger-content">
+
+<h1>WARNING</h1>
+
+<p>
+Driver fatigue detected.
+Please take a break immediately.
+</p>
+
+<button id="stopAlarmBtn">
+STOP ALERT
+</button>
+
+</div>
+
+</div>
+
+<!-- ===================================================== -->
+<!-- MAIN DASHBOARD -->
+<!-- ===================================================== -->
+
+<div id="dashboard">
+
+<!-- TOPBAR -->
+
+<header class="topbar">
+
+<div class="logo-area">
+
+<div class="logo-ring"></div>
+
+<div>
+<h1>AEGIS-X</h1>
+<span>Neural Driving Intelligence</span>
+</div>
+
+</div>
+
+<div class="status-area">
+
+<div class="status-pill" id="offlineStatus">
+ONLINE
+</div>
+
+<div class="status-pill">
+AI READY
+</div>
+
+</div>
+
+</header>
+
+<!-- HERO -->
+
+<section class="hero">
+
+<div class="hero-left">
+
+<h1>
+GOWERA
+<span>AEGIS-X NAVIGATOR</span>
+</h1>
+
+<p>
+Advanced AI Driver Safety Platform
+with Vision Intelligence,
+GPS Tracking,
+Motion Analysis,
+Analytics and Emergency Detection.
+</p>
+
+</div>
+
+<div class="hero-right">
+
+<div class="hero-orb"></div>
+
+</div>
+
+</section>
+
+<!-- DASHBOARD GRID -->
+
+<section class="cards-grid">
+
+<!-- DRIVER VISION -->
+
+<div
+class="feature-card"
+data-card="vision"
+>
+
+<div class="card-header">
+<h3>Driver Vision AI</h3>
+</div>
+
+<div class="card-preview">
+Live facial monitoring
+and fatigue detection.
+</div>
+
+<div class="expanded-content">
+
+<button class="close-card">
+✕
+</button>
+
+<h2>Driver Vision AI</h2>
+
+<div class="vision-wrapper">
+
+<video
+id="cameraFeed"
+autoplay
+playsinline
+muted
+></video>
+
+<canvas
+id="visionCanvas"
+></canvas>
+
+</div>
+
+<div class="vision-stats">
+
+<div class="stat-box">
+<label>Eye Status</label>
+<span id="eyeStatus">
+Monitoring
+</span>
+</div>
+
+<div class="stat-box">
+<label>Fatigue</label>
+<span id="fatigueLevel">
+0%
+</span>
+</div>
+
+<div class="stat-box">
+<label>Mode</label>
+<span id="cameraMode">
+Camera
+</span>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- GPS -->
+
+<div
+class="feature-card"
+data-card="gps"
+>
+
+<div class="card-header">
+<h3>GPS Tracking</h3>
+</div>
+
+<div class="card-preview">
+Live location
+and movement intelligence.
+</div>
+
+<div class="expanded-content">
+
+<button class="close-card">
+✕
+</button>
+
+<h2>GPS Tracking</h2>
+
+<div id="map"></div>
+
+<div class="gps-stats">
+
+<div class="stat-box">
+<label>Speed</label>
+<span id="gpsSpeed">
+0 km/h
+</span>
+</div>
+
+<div class="stat-box">
+<label>Accuracy</label>
+<span id="gpsAccuracy">
+-
+</span>
+</div>
+
+<div class="stat-box">
+<label>Direction</label>
+<span id="gpsHeading">
+-
+</span>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- TIMER -->
+
+<div
+class="feature-card"
+data-card="timer"
+>
+
+<div class="card-header">
+<h3>Trip Timer</h3>
+</div>
+
+<div class="card-preview">
+Journey duration
+monitoring.
+</div>
+
+<div class="expanded-content">
+
+<button class="close-card">
+✕
+</button>
+
+<h2>Trip Timer</h2>
+
+<div id="tripDisplay">
+00:00:00
+</div>
+
+<div class="timer-controls">
+
+<button id="startTrip">
+Start
+</button>
+
+<button id="pauseTrip">
+Pause
+</button>
+
+<button id="resumeTrip">
+Resume
+</button>
+
+<button id="stopTrip">
+Stop
+</button>
+
+<button id="resetTrip">
+Reset
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- WARNING -->
+
+<div
+class="feature-card"
+data-card="warning"
+>
+
+<div class="card-header">
+<h3>Driver Warning</h3>
+</div>
+
+<div class="card-preview">
+Emergency detection
+and fatigue alerts.
+</div>
+
+<div class="expanded-content">
+
+<button class="close-card">
+✕
+</button>
+
+<h2>Driver Warning System</h2>
+
+<div class="warning-panel">
+
+<button
+id="manualWarning"
+class="danger-btn"
+>
+TRIGGER WARNING
+</button>
+
+<button
+id="motionEnable"
+class="neon-btn"
+>
+ENABLE MOTION DETECTION
+</button>
+
+<div class="warning-status">
+Status:
+<span id="warningState">
+Monitoring
+</span>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- MOTION AVATAR -->
+
+<div
+class="feature-card"
+data-card="avatar"
+>
+
+<div class="card-header">
+<h3>Motion Avatar</h3>
+</div>
+
+<div class="card-preview">
+Driver posture
+simulation.
+</div>
+
+<div class="expanded-content">
+
+<button class="close-card">
+✕
+</button>
+
+<h2>Motion Avatar</h2>
+
+<div id="avatarContainer">
+
+<div id="avatarBody">
+
+<div id="avatarHead"></div>
+
+</div>
+
+</div>
+
+<div class="alertness-bar">
+
+<div id="alertnessFill"></div>
+
+</div>
+
+<p id="avatarStatus">
+Simulation Active
+</p>
+
+</div>
+
+</div>
+
+<!-- VOICE -->
+
+<div
+class="feature-card"
+data-card="voice"
+>
+
+<div class="card-header">
+<h3>Voice Assistant</h3>
+</div>
+
+<div class="card-preview">
+Speech synthesis
+controls.
+</div>
+
+<div class="expanded-content">
+
+<button class="close-card">
+✕
+</button>
+
+<h2>Voice Assistant</h2>
+
+<div class="voice-controls">
+
+<button
+data-voice="Start trip"
+>
+Start Trip
+</button>
+
+<button
+data-voice="Stop trip"
+>
+Stop Trip
+</button>
+
+<button
+data-voice="Driver warning"
+>
+Driver Warning
+</button>
+
+<button
+data-voice="GPS active"
+>
+GPS Active
+</button>
+
+<button
+data-voice="Offline mode enabled"
+>
+Offline Mode
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ANALYTICS -->
+
+<div
+class="feature-card"
+data-card="analytics"
+>
+
+<div class="card-header">
+<h3>Analytics</h3>
+</div>
+
+<div class="card-preview">
+Driver performance
+and AI scoring.
+</div>
+
+<div class="expanded-content">
+
+<button class="close-card">
+✕
+</button>
+
+<h2>Analytics Dashboard</h2>
+
+<div class="charts-grid">
+
+<div class="chart-box">
+<canvas id="alertnessChart"></canvas>
+</div>
+
+<div class="chart-box">
+<canvas id="fatigueChart"></canvas>
+</div>
+
+<div class="chart-box">
+<canvas id="tripChart"></canvas>
+</div>
+
+<div class="chart-box">
+<canvas id="scoreChart"></canvas>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- PITCH DECK -->
+
+<div
+class="feature-card"
+data-card="pitch"
+>
+
+<div class="card-header">
+<h3>Pitch Deck</h3>
+</div>
+
+<div class="card-preview">
+Investor presentation
+viewer.
+</div>
+
+<div class="expanded-content">
+
+<button class="close-card">
+✕
+</button>
+
+<h2>Pitch Deck</h2>
+
+<div class="slide-viewer">
+
+<div id="slideContent">
+
+<h3>Problem</h3>
+
+<p>
+Road accidents caused by
+fatigue and distraction.
+</p>
+
+</div>
+
+<div class="slide-controls">
+
+<button id="prevSlide">
+Previous
+</button>
+
+<button id="nextSlide">
+Next
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- SETTINGS -->
+
+<div
+class="feature-card"
+data-card="settings"
+>
+
+<div class="card-header">
+<h3>Settings</h3>
+</div>
+
+<div class="card-preview">
+System controls
+and offline mode.
+</div>
+
+<div class="expanded-content">
+
+<button class="close-card">
+✕
+</button>
+
+<h2>System Settings</h2>
+
+<div class="settings-panel">
+
+<label class="switch-row">
+
+<span>Offline Mode</span>
+
+<label class="switch">
+
+<input
+type="checkbox"
+id="offlineToggle"
+/>
+
+<span class="slider"></span>
+
+</label>
+
+</label>
+
+<div class="settings-info">
+
+When enabled:
+
+<ul>
+
+<li>Camera Disabled</li>
+<li>GPS Disabled</li>
+<li>Grayscale Dashboard</li>
+
+</ul>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+</div>
+
+<!-- ===================================================== -->
+<!-- BACKDROP -->
+<!-- ===================================================== -->
+
+<div id="cardBackdrop"></div>
+
+<!-- ===================================================== -->
+<!-- WHATSAPP BUTTON -->
+<!-- ===================================================== -->
+
+<a
+id="whatsappBtn"
+href="https://wa.me/+263716729820"
+target="_blank"
+>
+
+<span>WA</span>
+
+</a>
+
+<!-- ===================================================== -->
+<!-- AUDIO -->
+<!-- ===================================================== -->
+
+<audio id="alarmAudio" preload="auto"></audio>
+
+<!-- ===================================================== -->
+<!-- SCRIPT -->
+<!-- ===================================================== -->
+
+<script src="script.js"></script>
+
+</body>
+</html>
